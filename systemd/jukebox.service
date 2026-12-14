@@ -1,0 +1,45 @@
+# long running, unlike crier's timer: browsers hold connections open to
+# it, so it has to stay up between looks at spotify
+[Unit]
+Description=jukebox, what's playing on spotify
+Wants=network-online.target
+After=network-online.target
+# by default systemd gives up after 5 quick failures in a row, which
+# would turn one bad boot (dns not up yet, say) into staying down
+StartLimitIntervalSec=0
+
+[Service]
+User=jukebox
+# .env and state.json both live here, JUKEBOX_STATE is relative on purpose
+WorkingDirectory=/opt/jukebox
+EnvironmentFile=/opt/jukebox/.env
+ExecStart=/usr/local/bin/jukebox
+
+# it saves its state on SIGTERM and comes back knowing what was on, so
+# restarting is cheap. always, not on-failure: there's no good reason
+# for it to ever be down
+Restart=always
+RestartSec=2
+
+# it's a few megabytes at rest on a 1gb box shared with kener. if it
+# ever grows past this something is wrong and a restart is the fix
+MemoryMax=64M
+
+# hardening. the process can only write inside /opt/jukebox, and all it
+# needs from the kernel is sockets
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/jukebox
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

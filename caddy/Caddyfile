@@ -1,0 +1,9 @@
+# this block goes in /etc/caddy/Caddyfile on the box, caddy fetches the
+# certificate on its own once dns points here
+jukebox.ohrt.dev {
+	# no `encode` on purpose. compressing a stream means buffering it,
+	# and the whole point of /events is that nothing waits
+	reverse_proxy 127.0.0.1:8787 {
+		flush_interval -1
+	}
+}
