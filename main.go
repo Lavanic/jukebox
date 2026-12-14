@@ -24,8 +24,22 @@ func main() {
 		}
 		return
 	}
-	fmt.Fprintln(os.Stderr, "usage: jukebox auth")
-	os.Exit(2)
+	if len(os.Args) > 1 {
+		fmt.Fprintln(os.Stderr, "usage: jukebox [auth]")
+		os.Exit(2)
+	}
+	if sp.refresh == "" {
+		log.Fatal("SPOTIFY_REFRESH_TOKEN isn't set, run `jukebox auth` first")
+	}
+
+	j := &jukebox{sp: sp, pl: &player{}, pace: pace, trust: trustFor, publish: func(snapshot, bool) {}}
+	// best effort, without it the list just starts out empty
+	if plays, err := sp.recent(ctx, keep); err != nil {
+		log.Printf("couldn't fetch recent plays: %v", err)
+	} else {
+		j.pl.seed(plays)
+	}
+	j.run(ctx)
 }
 
 func need(key string) string {
