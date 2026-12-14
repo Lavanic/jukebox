@@ -1,0 +1,8 @@
+/jukebox
+/dist/
+.env
+state.json
+.idea/
+.vscode/
+*.swp
+.DS_Store
