@@ -278,11 +278,13 @@ type cadence struct {
 	idle time.Duration
 }
 
-// measured against the real api: twice a second for a while and once a
-// second for 25 minutes both went by without a single 429, so once a
-// second leaves room. the slower two decide how long pressing play
-// takes to show up, which is why they aren't slower still
-var pace = cadence{fast: time.Second, near: 2 * time.Second, idle: 5 * time.Second}
+// spotify never minds a burst, once a second for 25 minutes went by
+// without a 429. what it counts is the day: somewhere around 23,000
+// requests and it shuts the door until the day rolls over, which a
+// look every second while playing and every 5 idle ran into after two
+// hours of music. these cost about 18,000 on a day with eight hours of
+// it. a song's end is still caught on time, wait aims for it
+var pace = cadence{fast: 2 * time.Second, near: 2 * time.Second, idle: 15 * time.Second}
 
 // wait is how long to sleep after this answer. quiet is how long it's
 // been since anything was playing

@@ -457,6 +457,15 @@ func TestSeedDoesNotRepeatThePausedSong(t *testing.T) {
 	wantTitles(t, tp.snapshot(), "a", "y", "z")
 }
 
+func TestPaceFitsInADay(t *testing.T) {
+	const allowance = 23000
+	listening := 8 * time.Hour
+	asked := int(listening/pace.fast + (24*time.Hour-listening)/pace.idle)
+	if asked > allowance*8/10 {
+		t.Fatalf("%d requests on a day with %s of music, want well under spotify's %d", asked, listening, allowance)
+	}
+}
+
 func TestWait(t *testing.T) {
 	c := cadence{fast: time.Second, near: 3 * time.Second, idle: 10 * time.Second}
 	at := func(pos, length time.Duration) *playback {
